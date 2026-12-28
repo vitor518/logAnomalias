@@ -1,0 +1,68 @@
+detector-anomalia-log/
+  README.md
+  dados/exemplo.log
+  src/__init__.py
+  src/leitor.py
+  src/estatistica.py
+  src/detector.py
+  src/cli.py
+  tests/test_detector.py
+
+
+  # Detector de anomalia em log
+
+Protótipo inicial em Python, do zero, sem web. Ligado à pesquisa
+**"Segurança digital como direito: detecção de anomalias e proteção de dados
+em instituições públicas e pequenos negócios"**.
+
+## O que ele faz (e o que não faz)
+
+Lê um arquivo de log, conta quantos eventos caíram em cada minuto, calcula
+**média** e **desvio padrão** dessas contagens e marca os minutos acima de
+`média + 2 desvios` como anômalos.
+
+Ele **não** é um sistema de segurança pronto, não bloqueia nada e não sabe
+dizer se o pico é ataque ou só um horário de pico legítimo. É a primeira
+versão para aprender a estatística com a mão na massa — falso positivo e
+falso negativo são justamente o que a pesquisa vai estudar.
+
+## Formato do log
+
+Uma linha por evento:
+
+```
+2026-12-27T21:03:12 INFO login ok usuario=ana
+2026-12-27T21:03:40 WARN senha errada usuario=ana
+```
+
+Linha fora desse formato é ignorada.
+
+## Como rodar no Pop!_OS
+
+```bash
+cd ~/workspace/projetos/detector-anomalia-log   # ou a pasta onde clonou
+python3 src/detector.py exemplos/acesso.log
+python3 src/detector.py exemplos/acesso.log --desvios 1.5   # mais sensível
+python3 src/detector.py exemplos/acesso.log --desvios 3     # menos sensível
+```
+
+Sem instalar nada: só biblioteca padrão do Python 3.
+
+## Testes
+
+```bash
+python3 -m pytest tests/ -v
+# sem pytest instalado:
+python3 -m pip install pytest --user
+```
+
+## Próximos passos (na ordem, sem pressa)
+
+1. Separar por tipo de evento (ex.: só `WARN`/falha de login) — pico de erro
+   importa mais que pico de acesso normal.
+2. Janela móvel: comparar cada minuto com os anteriores, não com o arquivo
+   inteiro (o "normal" muda ao longo do dia).
+3. Mediana em vez de média — média é puxada pelo próprio pico.
+4. Gerar log sintético maior e medir falso positivo/negativo com pico
+   plantado conhecido.
+5. Só depois: pensar em interface, relatório e uso em pequeno negócio.
